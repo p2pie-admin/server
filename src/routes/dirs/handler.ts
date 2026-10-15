@@ -1,8 +1,7 @@
 import { FastifyReply, FastifyRequest } from "fastify";
 
 import { extractOrderedRateIds, getDirRatesMin, toCache } from "../../helper";
-import { getObject } from "../../redis";
-import { IAllRatesID } from "../../types/rates";
+import { getAllRatesIDStable } from "../../allRatesID";
 
 export const dirsHandler = async (_: FastifyRequest, reply: FastifyReply) => {
   reply.header("Access-Control-Allow-Origin", "*");
@@ -10,7 +9,7 @@ export const dirsHandler = async (_: FastifyRequest, reply: FastifyReply) => {
     key: "dirs",
     ttl: 60 * 1000,
     getData: async () => {
-      const allRatesID = (await getObject("allRatesID")) as IAllRatesID | null;
+      const allRatesID = await getAllRatesIDStable();
       if (!allRatesID) return {};
       const dirRatesMin = getDirRatesMin();
       const totalRatesByDir = Object.entries(allRatesID).reduce(

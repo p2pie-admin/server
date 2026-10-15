@@ -1,6 +1,5 @@
 import { extractOrderedRateIds, getDirRatesMin, mylog } from "./helper";
-import { getObject } from "./redis";
-import { IAllRatesID } from "./types/rates";
+import { getAllRatesIDStable } from "./allRatesID";
 const getPossiblePairs = async ({
   code,
   side,
@@ -9,7 +8,7 @@ const getPossiblePairs = async ({
   side: "give" | "get";
 }) => {
   const dirRatesMin = getDirRatesMin();
-  const allRatesID = (await getObject("allRatesID")) as IAllRatesID;
+  const allRatesID = await getAllRatesIDStable();
   if (!allRatesID) {
     mylog("[dirsExistHandler] No dirs exist yet!", "warning");
     return;

@@ -2,6 +2,7 @@ import { getCleanDirRates, getDirRatesMin, extractOrderedRateIds } from "../help
 import { getData, getObject, pushListJSON, setData } from "../redis";
 import { IExchanger } from "../types/exchanger";
 import { IAllRatesID } from "../types/rates";
+import { getAllRatesIDStable } from "../allRatesID";
 
 // Shape of parser's `exchanger_stats:<id>` entries (see parser/src/types/exchanger.ts).
 type IExchangerStats = {
@@ -83,7 +84,7 @@ export const buildDirPoint = (
 };
 
 const listDirs = async (): Promise<string[]> => {
-  const allRatesID = (await getObject("allRatesID")) as IAllRatesID | null;
+  const allRatesID = await getAllRatesIDStable();
   if (!allRatesID) return [];
   const min = getDirRatesMin();
   return Object.entries(allRatesID)
