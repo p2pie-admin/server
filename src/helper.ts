@@ -168,6 +168,27 @@ export const getCleanDirRates = async (dir: string): Promise<IRate[]> => {
     parameterCodesMap.set(id, [...tags]);
   }
 
+  const findExchanger = (rate: IRate): IExchanger | undefined => {
+    if (!exchangers) return undefined;
+    const rawId = (rate as IRate & { exchangerId?: string | number })
+      .exchangerId;
+    if (rawId === undefined || rawId === null) return undefined;
+    const idKey = String(rawId);
+    return (
+      exchangers[idKey] ||
+      exchangers[String(Number(idKey))] ||
+      exchangersList.find((item) => item.id === idKey)
+    );
+  };
+
+  // Trust level lives on the Strapi exchanger; rates written by an older parser lack it,
+  // so fill it from the `exchangers` object the parser keeps in Redis.
+  const resolveTrustLevel = (rate: IRate): string | null | undefined => {
+    if (rate.trust_level) return rate.trust_level;
+    const exchanger = findExchanger(rate);
+    return exchanger?.trust_level ?? rate.trust_level;
+  };
+
   const resolveDisplayName = (rate: IRate): string | null | undefined => {
     const current = rate.display_name;
     if (typeof current === "string" && current.trim() !== "") {
@@ -192,8 +213,9 @@ export const getCleanDirRates = async (dir: string): Promise<IRate[]> => {
   const enhanceRate = (id: string, rate: IRate): IRate => {
     const codes = parameterCodesMap.get(id);
     const displayName = resolveDisplayName(rate);
+    const trustLevel = resolveTrustLevel(rate);
 
-    if (!codes && displayName === undefined) {
+    if (!codes && displayName === undefined && trustLevel === undefined) {
       return rate;
     }
 
@@ -201,6 +223,7 @@ export const getCleanDirRates = async (dir: string): Promise<IRate[]> => {
       ...rate,
       ...(codes ? { parameterCodes: [...codes] } : {}),
       ...(displayName !== undefined ? { display_name: displayName } : {}),
+      ...(trustLevel !== undefined ? { trust_level: trustLevel } : {}),
     };
   };
 

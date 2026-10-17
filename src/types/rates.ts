@@ -21,6 +21,7 @@ export interface IRate {
   display_name?: string | null;
   tag: string;
   admin_rating: number | null;
+  trust_level?: string | null;
   course: number;
   p2pRatio?: number;
   min_fee?: string;

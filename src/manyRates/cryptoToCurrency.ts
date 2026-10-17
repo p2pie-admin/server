@@ -56,6 +56,7 @@ export const getCryptoToCurrencyRates = async ({
         name: rate.name,
         display_name: rate.display_name,
         admin_rating: rate.admin_rating,
+        trust_level: rate.trust_level ?? null,
         logo: rate.logo,
         course: rate.course,
         parameterCodes: Array.isArray(rate.parameterCodes)

@@ -51,6 +51,7 @@ export type IExchanger = {
   logo?: Logo;
   total_rates?: number;
   admin_rating?: number;
+  trust_level?: string | null;
   skip?: number;
   error?: IExchangerParsingError;
   info?: IExchangerParsingInfo;
