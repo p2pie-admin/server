@@ -16,8 +16,12 @@ if (!OPENAI_API_KEY) {
   );
 }
 
+// The visitor's request waits for this call (the front gives up after 300 s), so it must fail fast:
+// 20 s per attempt, no SDK retries on top of the loop below.
 const openai = new OpenAI({
   apiKey: OPENAI_API_KEY,
+  timeout: 20_000,
+  maxRetries: 0,
 });
 
 export const callGPT = async (
@@ -28,7 +32,8 @@ export const callGPT = async (
   console.log("Model: ", model);
   if (!prompt) return null;
 
-  const maxRetries = 3;
+  const maxRetries = 2;
+  const retryDelaySec = 5;
   let attempts = 0;
 
   while (attempts < maxRetries) {
@@ -56,8 +61,10 @@ export const callGPT = async (
 
     attempts++;
     if (attempts < maxRetries) {
-      console.log(`🔄 Retrying in 5 seconds...`);
-      await waitSec(5000);
+      console.log(`🔄 Retrying in ${retryDelaySec} seconds...`);
+      // waitSec takes seconds. It used to get 5000 here: 83 minutes between attempts, so with a dead
+      // API key a review was stored (hidden) 2 h 47 min after the visitor's request had timed out.
+      await waitSec(retryDelaySec);
     }
   }
 
